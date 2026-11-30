@@ -14,20 +14,27 @@
  * }
  */
 class Solution {
-    public boolean isSame(TreeNode a, TreeNode b) {
-        if(a == null && b == null) return true;
-        if(a == null || b == null) return false;
-
-        return a.val == b.val &&
-            isSame(a.left, b.left) &&
-            isSame(a.right, b.right);
-    }
-
     public boolean isSubtree(TreeNode root, TreeNode subRoot) {
-        if(root == null) return false;
+        if(root == null){
+            return false;
+        }
+        if (isSameTree(root, subRoot)) {
+            return true;
+        }
 
-        return isSame(root, subRoot) ||
-            isSubtree(root.left, subRoot) ||
-            isSubtree(root.right, subRoot);
+        return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+    }
+    private boolean isSameTree(TreeNode p, TreeNode q){
+        if(p == null && q == null){
+            return true;
+        }
+        if(p == null || q == null){
+            return false;
+        }
+        if(p.val != q.val){
+            return false;
+        }
+        return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+
     }
 }
