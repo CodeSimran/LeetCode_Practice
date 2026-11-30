@@ -14,25 +14,23 @@
  * }
  */
 class Solution {
+
     public int pathSum(TreeNode root, int targetSum) {
-        Map<Long,Integer> prefixMap = new HashMap<>();
-        prefixMap.put(0L,1);
-        return dfs(root,0,targetSum,prefixMap);
+        HashMap<Long, Integer> map = new HashMap<>();
+        map.put(0L, 1); 
+        return dfs(root, 0, targetSum, map);
     }
 
-    int dfs(TreeNode node, long sum, int target, Map<Long,Integer> prefixMap) {
-        if(node==null) return 0;
-        sum += node.val;
+    private int dfs(TreeNode node, long currSum, int targetSum, HashMap<Long, Integer> map) {
+        if (node == null) return 0;
+        currSum += node.val;
+        int count = map.getOrDefault(currSum - targetSum, 0);
+        map.put(currSum, map.getOrDefault(currSum, 0) + 1);
 
-        int count = prefixMap.getOrDefault(sum - target, 0);
+        count += dfs(node.left, currSum, targetSum, map);
+        count += dfs(node.right, currSum, targetSum, map);
 
-        prefixMap.put(sum, prefixMap.getOrDefault(sum, 0) + 1);
-
-        count += dfs(node.left, sum, target, prefixMap);
-        count += dfs(node.right, sum, target, prefixMap);
-
-        prefixMap.put(sum, prefixMap.get(sum) - 1);
-
+        map.put(currSum, map.get(currSum) - 1);
         return count;
     }
 }
