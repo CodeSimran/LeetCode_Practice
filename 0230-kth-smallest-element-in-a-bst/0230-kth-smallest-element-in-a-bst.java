@@ -29,22 +29,27 @@
  * }
  */
 class Solution {
-    int count = 0;
-    int ans = 0;
+    private int count = 0;
+    private Integer res = null;
+
     public int kthSmallest(TreeNode root, int k) {
-       inorder(root, k);
-       return ans;
+        inorder(root, k);
+        return res;
     }
-    public void inorder(TreeNode root, int k){
-        if(root == null){
+
+    private void inorder(TreeNode node, int k) {
+        if (node == null || res != null) {
             return;
         }
-        inorder(root.left, k);
+        
+        inorder(node.left, k);
+        
         count++;
-        if(count == k){
-            ans = root.val;
+        if (count == k) {
+            res = node.val;
             return;
         }
-        inorder(root.right, k);
+        
+        inorder(node.right, k);
     }
 }
