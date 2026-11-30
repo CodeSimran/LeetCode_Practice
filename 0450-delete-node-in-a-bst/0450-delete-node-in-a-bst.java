@@ -14,44 +14,67 @@
  * }
  */
 
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode() {}
+ *     TreeNode(int val) { this.val = val; }
+ *     TreeNode(int val, TreeNode left, TreeNode right) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
 class Solution {
     public TreeNode deleteNode(TreeNode root, int key) {
-        //search
-        if(root == null ) {
-            return null;
+        if(root==null)return root;
+        if(root.val==key){
+            return helper(root);
         }
-        if(root.val<key){
-            root.right = deleteNode(root.right,key);
-        }
-        else if(root.val>key) {
-            root.left = deleteNode(root.left,key);
-        }
-        else{
-            //case 1: leaf node
-            if(root.left == null && root.right == null ) {
-                return null;
+        TreeNode dummy=root;
+        while(root!=null){
+            if(root.val>key){
+                if(root.left!=null && root.left.val==key){
+                    root.left=helper(root.left);
+                    break;
+                }else{
+                    root=root.left;
+                }
             }
-            //case 2 : one child
-            if(root.left ==  null){
-                return root.right;
+            else{
+                if(root.right!=null && root.right.val==key){
+                    root.right=helper(root.right);
+                    break;
+                }else{
+                    root=root.right;
+                }
             }
-            else if(root.right ==  null ) {
-                return root.left;
-            }
-            //case 3 : two children
-            TreeNode IS = findInOrderSuccessor(root.right);
-            root.val = IS.val;
-
-            
-            root.right = deleteNode(root.right,IS.val);
         }
-        return root;
+        return dummy;
 
     }
-    private TreeNode findInOrderSuccessor(TreeNode root){
-        while(root.left != null){
-            root = root.left;
+    private TreeNode helper(TreeNode root){
+        if(root.left==null){
+            return root.right;
         }
-        return root;
+        else if(root.right==null){
+            return root.left;
+        }
+        
+            TreeNode rightchild=root.right;
+            TreeNode lastchild=findLastNode(root.left);
+            lastchild.right=rightchild;
+            return root.left;
+        
+    }
+    private TreeNode findLastNode(TreeNode node){
+        if(node.right==null){
+            return node;
+        }
+        return findLastNode(node.right);
     }
 }
