@@ -1,43 +1,40 @@
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     int val;
- *     TreeNode left;
- *     TreeNode right;
- *     TreeNode() {}
- *     TreeNode(int val) { this.val = val; }
- *     TreeNode(int val, TreeNode left, TreeNode right) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */class Solution {
-    int maxi = 0;
+class Solution {
 
-    private int pathLen(TreeNode root, int val) {
-        if (root == null || root.val != val) return 0;
-
-        return 1 + Math.max(
-            pathLen(root.left, val),
-            pathLen(root.right, val)
-        );
-    }
-
-    private void dfs(TreeNode root) {
-        if (root == null) return;
-
-        int left = pathLen(root.left, root.val);
-        int right = pathLen(root.right, root.val);
-
-        maxi = Math.max(maxi, left + right);
-
-        dfs(root.left);
-        dfs(root.right);
-    }
+    int ans = 0;
 
     public int longestUnivaluePath(TreeNode root) {
-        dfs(root);
-        return maxi;
+
+        longPath(root);
+
+        return ans;
+    }
+
+    public int longPath(TreeNode root) {
+
+        if (root == null) {
+            return 0;
+        }
+
+        int left = longPath(root.left);
+
+        int right = longPath(root.right);
+
+        int leftArrow = 0;
+
+        int rightArrow = 0;
+
+        if (root.left != null && root.left.val == root.val) {
+            leftArrow = left + 1;
+        }
+
+        if (root.right != null && root.right.val == root.val) {
+            rightArrow = right + 1;
+        }
+
+        // Update global answer
+        ans = Math.max(ans, leftArrow + rightArrow);
+
+        // Return one side to parent
+        return Math.max(leftArrow, rightArrow);
     }
 }
