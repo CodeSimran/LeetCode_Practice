@@ -14,32 +14,26 @@
  * }
  */
 class Solution {
-    public List<Double> averageOfLevels(TreeNode root) {
-        List<Double> sum = new ArrayList<>();
-        List<Integer> count = new ArrayList<>();
-        
-        dfs(root, 0, sum, count);
+    public void helper(TreeNode root, List<Double> ans){
 
-        List<Double> ans = new ArrayList<>();
-        for (int i = 0; i < sum.size(); i++) {
-            ans.add(sum.get(i) / count.get(i));
+        Queue<TreeNode> q = new LinkedList<>();
+        if(root != null) q.add(root);
+        while(q.size() > 0){
+            int size = q.size();
+            double sum = 0.0;
+            for(int i = 0; i < size; i++){
+                TreeNode front = q.remove();
+                sum += front.val;
+                if(front.left != null) q.add(front.left);
+                if(front.right != null) q.add(front.right);
+            }       
+            ans.add(sum/size);
         }
-
-        return ans;
     }
 
-    public void dfs(TreeNode node, int level, List<Double> sum, List<Integer> count) {
-        if (node == null) return;
-
-        if (level == sum.size()) {
-            sum.add((double) node.val);
-            count.add(1);
-        } else {
-            sum.set(level, sum.get(level) + node.val);
-            count.set(level, count.get(level) + 1);
-        }
-
-        dfs(node.left, level + 1, sum, count);
-        dfs(node.right, level + 1, sum, count);
+    public List<Double> averageOfLevels(TreeNode root) {
+        List<Double> ans = new ArrayList<>();
+        helper(root,ans);
+        return ans; 
     }
 }
