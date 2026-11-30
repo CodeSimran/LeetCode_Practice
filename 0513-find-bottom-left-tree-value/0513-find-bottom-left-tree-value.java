@@ -1,44 +1,46 @@
-
- public class TreeNode {
-      int val;
-      TreeNode left;
-      TreeNode right;
-      TreeNode() {}
-      TreeNode(int val) { this.val = val; }
-      TreeNode(int val, TreeNode left, TreeNode right) {
-          this.val = val;
-          this.left = left;
-          this.right = right;
-      }
-  }
-
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode() {}
+ *     TreeNode(int val) { this.val = val; }
+ *     TreeNode(int val, TreeNode left, TreeNode right) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
 class Solution {
     public int findBottomLeftValue(TreeNode root) {
-        Queue<TreeNode> q = new LinkedList<>();
+        List<List<Integer>> li=levelOrder(root);
+        return li.get(li.size()-1).get(0);
+        
+    }
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> al=new ArrayList<>();
+        if(root==null){
+            return al;
+        }
+        Queue<TreeNode> q=new LinkedList<>();
         q.add(root);
-
-        int res = root.val;
-
-        while (!q.isEmpty()) {
-            int size = q.size();
-
-            for (int i = 0; i < size; i++) {
-                TreeNode curr = q.poll();
-
-                if (i == 0) {
-                    res = curr.val;
-                }
-
-                if (curr.left != null) {
+        while(!q.isEmpty()){
+            int n=q.size();
+            ArrayList<Integer> li=new ArrayList<>();
+            for(int i=0;i<n;i++){
+                TreeNode curr=q.poll();
+                li.add(curr.val);
+                if(curr.left!=null){
                     q.add(curr.left);
                 }
-
-                if (curr.right != null) {
+                 if(curr.right!=null){
                     q.add(curr.right);
                 }
             }
+            al.add(li);
         }
-
-        return res;
+        return al;
     }
 }
