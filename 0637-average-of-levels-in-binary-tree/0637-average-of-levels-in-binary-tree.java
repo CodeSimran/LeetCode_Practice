@@ -15,18 +15,31 @@
  */
 class Solution {
     public List<Double> averageOfLevels(TreeNode root) {
-        Queue<TreeNode> q = new LinkedList<>(List.of(root));
+        List<Double> sum = new ArrayList<>();
+        List<Integer> count = new ArrayList<>();
+        
+        dfs(root, 0, sum, count);
+
         List<Double> ans = new ArrayList<>();
-        while (q.size() > 0) {
-            double qlen = q.size(), row = 0;
-            for (int i = 0; i < qlen; i++) {
-                TreeNode curr = q.poll();
-                row += curr.val;
-                if (curr.left != null) q.offer(curr.left);
-                if (curr.right != null) q.offer(curr.right);
-            }
-            ans.add(row/qlen);
+        for (int i = 0; i < sum.size(); i++) {
+            ans.add(sum.get(i) / count.get(i));
         }
+
         return ans;
+    }
+
+    public void dfs(TreeNode node, int level, List<Double> sum, List<Integer> count) {
+        if (node == null) return;
+
+        if (level == sum.size()) {
+            sum.add((double) node.val);
+            count.add(1);
+        } else {
+            sum.set(level, sum.get(level) + node.val);
+            count.set(level, count.get(level) + 1);
+        }
+
+        dfs(node.left, level + 1, sum, count);
+        dfs(node.right, level + 1, sum, count);
     }
 }
