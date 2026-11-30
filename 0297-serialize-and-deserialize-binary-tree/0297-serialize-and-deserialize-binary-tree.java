@@ -9,41 +9,49 @@
  */
 public class Codec {
 
+    // Encodes a tree to a single string.
     public String serialize(TreeNode root) {
-        if(root == null) return "";
-        Queue<TreeNode> queue = new LinkedList<>();
-        StringBuilder result = new StringBuilder();
-        queue.add(root);
-        while(!queue.isEmpty()) {
-            TreeNode node = queue.poll();
-            if(node == null) {
-                result.append("n ");
+        if(root==null){
+            return "";
+        }
+        Queue<TreeNode>q=new LinkedList<>();
+        StringBuilder sb=new StringBuilder();
+        q.add(root);
+        while(!q.isEmpty()){
+            TreeNode curr=q.poll();
+            if(curr==null){
+                sb.append("n ");
                 continue;
             }
-            result.append(node.val + " ");
-            queue.add(node.left);
-            queue.add(node.right);
+            sb.append(curr.val+" ");
+            q.add(curr.left);
+            q.add(curr.right);
         }
-        return result.toString();
+        return sb.toString();
     }
 
+    // Decodes your encoded data to tree.
     public TreeNode deserialize(String data) {
-        if(data == "") return null;
-        Queue<TreeNode> queue = new LinkedList<>();
-        String values[] = data.split(" ");
-        TreeNode root = new TreeNode(Integer.parseInt(values[0]));
-        queue.add(root);
-        for(int i = 1; i < values.length; i++) {
-            TreeNode parent = queue.poll();
-            if(!values[i].equals("n")) {
-                TreeNode left = new TreeNode(Integer.parseInt(values[i]));
-                parent.left = left;
-                queue.add(left);
-            } if(!values[++i].equals("n")) {
-                TreeNode right = new TreeNode(Integer.parseInt(values[i]));
-                parent.right = right;
-                queue.add(right);
+        if(data==""){
+            return null;
+        }
+        Queue<TreeNode>q=new LinkedList<>();
+        String values[]=data.split(" ");
+        TreeNode root=new TreeNode(Integer.parseInt(values[0]));
+        q.add(root);
+        int i=1;
+        while(!q.isEmpty() && i<values.length){
+            TreeNode curr=q.remove();
+            if(i<values.length && !values[i].equals("n")){
+                curr.left=new TreeNode(Integer.parseInt(values[i]));
+                q.add(curr.left);
             }
+            i++;
+            if(i<values.length && !values[i].equals("n")){
+                curr.right=new TreeNode(Integer.parseInt(values[i]));
+                q.add(curr.right);
+            }
+            i++;
         }
         return root;
     }
