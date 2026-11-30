@@ -14,17 +14,20 @@
  * }
  */
 class Solution {
+    Map<String,Integer> map=new HashMap<>();
+    List<TreeNode> res=new ArrayList<>();
     public List<TreeNode> findDuplicateSubtrees(TreeNode root) {
-        List<TreeNode> res = new LinkedList<>();
-        preOrder(root, new HashMap<>(), res);
+        helper(root);
         return res;
     }
-
-    public String preOrder(TreeNode cur, Map<String, Integer> map, List<TreeNode> res) {
-        if (cur == null) return "#";  
-        String serial = cur.val + "," + preOrder(cur.left, map, res) + "," + preOrder(cur.right, map, res);
-        map.put(serial, map.getOrDefault(serial, 0) + 1);
-        if (map.get(serial) == 2) res.add(cur);
-        return serial;
+    public String helper(TreeNode root){
+        if(root==null) return "";
+        String left= helper(root.left);
+        String right= helper(root.right);
+        String curr= root.val +" "+left +" "+ right;
+        map.put(curr, map.getOrDefault(curr, 0)+ 1);
+        if(map.get(curr) == 2)
+            res.add(root);
+        return curr;
     }
 }
