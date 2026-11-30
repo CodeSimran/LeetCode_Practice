@@ -14,19 +14,14 @@
  * }
  */
 class Solution {
-    int res = 0;
     public int maxAncestorDiff(TreeNode root) {
-        if (root == null) return 0;
-        dfs(root, root.val, root.val);
-        return res;
+        return solve(root, 0, 1000000000);
     }
-    
-    private void dfs(TreeNode node, int min, int max) {
-        if (node == null) return;
-        min = Math.min(node.val, min);
-        max = Math.max(node.val, max);
-        res = Math.max(res, max - min);
-        dfs(node.left, min, max);
-        dfs(node.right, min, max);
+
+    private int solve(TreeNode root, int mx, int mn) {
+        if (root == null) return 0;
+        mx = Math.max(mx, root.val);
+        mn = Math.min(mn, root.val);
+        return Math.max(Math.max(solve(root.left, mx, mn), solve(root.right, mx, mn)), mx - mn);
     }
 }
