@@ -8,24 +8,21 @@ class Employee {
 */
 
 class Solution {
-    public int getImportance(List<Employee> employees, int id) {
-        Map<Integer, Employee> inputMap = new HashMap<>();
-		// Construct HashMap as getting the employee from id is difficult in a list
-		for(Employee e : employees) {
-			inputMap.put(e.id, e);
-		}
-		return helper(inputMap, id);
-	}
+    // Recursive DFS to calculate total importance
+    private int dfs(int id, Map<Integer, Employee> empMap) {
+        Employee emp = empMap.get(id);
+        int imp = emp.importance; // own importance
+        for (int subId : emp.subordinates) {
+            imp += dfs(subId, empMap); // add importance of subordinates
+        }
+        return imp;
+    }
 
-	private static int helper(Map<Integer, Employee> inputMap, int id) {
-		//Get the importance of the employee
-		int imp = inputMap.get(id).importance;
-		
-		//Add importance of subordinates to employee importance
-		for(int subId : inputMap.get(id).subordinates) {
-			imp += helper(inputMap, subId);
-		}
-		
-		return imp;
-	}
+    public int getImportance(List<Employee> employees, int id) {
+        Map<Integer, Employee> empMap = new HashMap<>();
+        for (Employee emp : employees) {
+            empMap.put(emp.id, emp); // map id to employee
+        }
+        return dfs(id, empMap);
+    }
 }
