@@ -1,25 +1,26 @@
 class Solution {
     public List<List<Integer>> allPathsSourceTarget(int[][] graph) {
-        List<List<Integer>> res = new ArrayList<>();
-        List<Integer> path = new ArrayList<>();
-					
-        path.add(0);
-        dfsSearch(graph, 0, res, path);
-					
-        return res;
+        List<List<Integer>> ans = new LinkedList<>();
+        List<Integer> current = new ArrayList<>();
+
+        current.add(0);
+        dfs(0, current, graph, graph.length - 1, ans);
+
+        return ans;
     }
 
-    private void dfsSearch(int[][] graph, int node, List<List<Integer>> res, List<Integer> path) {
-        if (node == graph.length - 1) {
-            res.add(new ArrayList<Integer>(path));
+    public void dfs(int src, List<Integer> current, int[][] graph,
+                    int dest, List<List<Integer>> ans) {
+
+        if (src == dest) {
+            ans.add(new ArrayList<>(current));
             return;
         }
 
-        for (int nextNode : graph[node]) {
-            path.add(nextNode);
-            dfsSearch(graph, nextNode, res, path);
-            path.remove(path.size() - 1);
+        for (int next : graph[src]) {
+            current.add(next);
+            dfs(next, current, graph, dest, ans);
+            current.remove(current.size() - 1);
         }
     }
 }
-	
