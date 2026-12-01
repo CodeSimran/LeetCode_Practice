@@ -8,21 +8,22 @@ class Employee {
 */
 
 class Solution {
-    // Recursive DFS to calculate total importance
-    private int dfs(int id, Map<Integer, Employee> empMap) {
-        Employee emp = empMap.get(id);
-        int imp = emp.importance; // own importance
-        for (int subId : emp.subordinates) {
-            imp += dfs(subId, empMap); // add importance of subordinates
-        }
-        return imp;
-    }
-
-    public int getImportance(List<Employee> employees, int id) {
-        Map<Integer, Employee> empMap = new HashMap<>();
-        for (Employee emp : employees) {
-            empMap.put(emp.id, emp); // map id to employee
-        }
-        return dfs(id, empMap);
-    }
+   Map<Integer, Employee> employeeMap;
+	public int getImportance(List<Employee> employees, int id) {
+		if (employeeMap == null) {
+			employeeMap = new HashMap<>();
+			for (Employee emp : employees) {
+				employeeMap.put(emp.id, emp);
+			}
+		}
+		int imp = 0;
+		Employee emp = employeeMap.get(id);
+		imp += emp.importance;
+		if (emp.subordinates.size() > 0) {
+			for (int subId : emp.subordinates) {
+				imp += getImportance(employees, subId);
+			}
+		}
+		return imp;
+	}
 }
