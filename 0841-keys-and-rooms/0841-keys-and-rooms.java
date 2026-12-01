@@ -1,22 +1,20 @@
 class Solution {
-    boolean[] visited;
-    int count = 0;
-    List<List<Integer>> list;
-    int n;
-    public boolean canVisitAllRooms(List<List<Integer>> rooms) {
-        n = rooms.size();
-        visited = new boolean[n];
-        list = rooms;
-        dfs(0);
-        return count == n;
+    boolean[] v;
+    public boolean canVisitAllRooms(List<List<Integer>> r) {
+        int n=r.size();
+        v=new boolean[n];
+        solve(r, n, 0);
+        for(int i=0;i<n;i++){
+            if(!v[i]) return false;
+        }
+        return true;
     }
-    void dfs(int v) {
-        if(visited[v] == true) return;
-        visited[v] = true;
-        count++;
-        if(count == n) return;
-        for(int node : list.get(v)) {
-            dfs(node);
+    void solve(List<List<Integer>> r, int n, int ind){
+        if(ind>=n) return;
+        if(v[ind]) return;
+        v[ind]=true;
+        for(int i=0;i<r.get(ind).size();i++){
+            solve(r, n, r.get(ind).get(i));
         }
     }
 }
