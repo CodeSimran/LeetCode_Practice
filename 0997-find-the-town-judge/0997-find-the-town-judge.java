@@ -1,16 +1,20 @@
 class Solution {
     public int findJudge(int n, int[][] trust) {
-        if (trust.length == 0 && n == 1) 
-            return 1;
-        int[] count = new int[n + 1];
-        for (int[] person : trust) {
-            count[person[0]]--;
-            count[person[1]]++;
+        int[] trusting = new int[n + 1];
+        int[] trusted = new int[n + 1];
+
+        for (int i = 0; i < trust.length; i++) {
+            trusting[trust[i][0]]++;
+            trusted[trust[i][1]]++;
         }
 
-        for (int person = 0; person < count.length; person++) {
-            if (count[person] == n - 1) return person;
+        int ans = -1;
+
+        for (int i = 1; i <= n; i++) {
+            if (trusting[i] == 0 && trusted[i] == n - 1)
+                ans = i;
         }
-        return -1;
+
+        return ans;
     }
 }
