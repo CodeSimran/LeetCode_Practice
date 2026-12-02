@@ -1,48 +1,62 @@
 class Solution {
     public int openLock(String[] deadends, String target) {
-        HashSet<String> st = new HashSet<>();
-        for (String str : deadends) {
-            st.add(str);
-        }
-        if (st.contains("0000")) {
-            return -1;
-        }
-        Queue<String> q = new LinkedList<>();
-        q.add("0000");
-        int level = 0;
-        while (!q.isEmpty()) {
-            int n = q.size();
-            for (int i = 0; i < n; i++) {
-                String str = q.poll();
-                if (str.equals(target)) {
-                    return level;
-                } else {
-                    helper(q, st, str);
+        Set<String> deadSet = new HashSet<>(Arrays.asList(deadends));
+
+        // Edge Cases
+        if (target.equals("0000")) return 0;
+        if (deadSet.contains("0000") || deadSet.contains(target)) return -1;
+
+        // Queue holds pairs of: {current combination, move count}
+        Queue<Pair> queue = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+
+        queue.offer(new Pair("0000", 0));
+        visited.add("0000");
+
+        while (!queue.isEmpty()) {
+            Pair pair = queue.poll();
+            String currLock = pair.lock;
+            int currMoveCnt = pair.moveCnt;
+
+            if (currLock.equals(target)) {
+                return currMoveCnt;
+            }
+
+            // Generate all 8 possible next combinations
+            for (int i = 0; i < 4; i++) {
+                char[] lockArr = currLock.toCharArray();
+                char originalChar = lockArr[i];
+
+                // Option A: Rotate wheel forward (+1)
+                char forward = (originalChar == '9') ? '0' : (char) (originalChar + 1);
+                lockArr[i] = forward;
+                String nextForward = new String(lockArr);
+                if (!deadSet.contains(nextForward) && !visited.contains(nextForward)) {
+                    visited.add(nextForward);
+                    queue.offer(new Pair(nextForward, currMoveCnt + 1));
+                }
+
+                // Option B: Rotate wheel backward (-1)
+                char backward = (originalChar == '0') ? '9' : (char) (originalChar - 1);
+                lockArr[i] = backward;
+                String nextBackward = new String(lockArr);
+                if (!deadSet.contains(nextBackward) && !visited.contains(nextBackward)) {
+                    visited.add(nextBackward);
+                    queue.offer(new Pair(nextBackward, currMoveCnt + 1));
                 }
             }
-            level++;
         }
+
         return -1;
     }
 
-    public void helper(Queue<String> q, HashSet<String> st, String str) {
-        for (int i = 0; i < 4; i++) {
-            char[] arr = str.toCharArray();
-            char inc = (arr[i] == '9') ? '0' : (char) (arr[i] + 1);
-            char dec = (arr[i] == '0') ? '9' : (char) (arr[i] - 1);
+    private static class Pair {
+        String lock;
+        int moveCnt;
 
-            arr[i] = inc;
-            String newarr1 = new String(arr);
-            arr[i] = dec;
-            String newarr2 = new String(arr);
-            if (!st.contains(newarr1)) {
-                st.add(newarr1);
-                q.add(newarr1);
-            }
-            if (!st.contains(newarr2)) {
-                st.add(newarr2);
-                q.add(newarr2);
-            }
+        public Pair(String lock, int moveCnt) {
+            this.lock = lock;
+            this.moveCnt = moveCnt;
         }
     }
 }
