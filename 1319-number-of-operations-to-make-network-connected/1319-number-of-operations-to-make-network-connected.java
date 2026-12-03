@@ -1,46 +1,49 @@
 class Solution {
-
-    int[] parent;
-    int find(int node){
-
-        if(parent[node]==-1){
-            parent[node] = node;
-            return node;
-        }
-        else if(parent[node] == node){
-            return node;
-        }
-
-        return parent[node] = find(parent[node]);
+static int find(int a,int par[]){
+    if(par[a]==-1){
+        return a;
     }
-
-    void connect(int from , int to){
-        parent[to] = from;
+    int ans = find(par[a],par);
+    par[a] = ans;
+    return ans;
+}
+boolean unite_(int a,int b,int par[],int rank[]){
+    a = find(a,par);
+    b= find(b,par);
+    if(a==b){
+        return false;
     }
+    if(rank[a]>rank[b]){
+        par[b]=a;
+    }else if(rank[b]>rank[a]){
+        par[a]=b;
+    }//both have same rank
+    else{
+        par[b] = a;
+        rank[a]++;
+    }
+    return true;
+}
     public int makeConnected(int n, int[][] connections) {
-        //just getting the count of connected components is fine
-        parent = new int[n];
-        int count = 0;
-        Arrays.fill(parent, -1);
-        for(int[] conn: connections){
+        int par[]=new int[n];
+        int rank[]=new int[n];
 
-            int from = find(conn[0]);
-
-            int to = find(conn[1]);
-
-            if(from != to){
-                connect(from , to);
-                n--;
-            }else{
-                count++;
-            }
+        for(int i=0;i<n;i++){
+            par[i]=-1;
+            rank[i]= 1;
         }
-
-        if(count >= n-1){
-            return n-1;
-        }else{
-            return -1;
+        for(int i=0;i<connections.length;i++){
+            int u = connections[i][0];
+            int v = connections[i][1];
+            unite_(u,v,par,rank);
+          
         }
-        
+        int cnt =0;
+        for(int i=0;i<n;i++){
+            if(par[i]==-1)cnt++;
+        }
+        int edges = connections.length;
+        if(edges<(n-1))return -1;
+        return cnt-1;
     }
 }
