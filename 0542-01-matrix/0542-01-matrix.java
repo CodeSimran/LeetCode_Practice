@@ -1,35 +1,43 @@
 class Solution {
     public int[][] updateMatrix(int[][] mat) {
-        int n = mat.length;
-        int m = mat[0].length;
-        Queue<Integer> q = new LinkedList<>();
+        int m = mat.length;
+        int n = mat[0].length;
 
-        for(int i=0; i<n; i++) {
-            for(int j=0; j<m; j++) {
-                if(mat[i][j]==0) {
-                    q.add(i);
-                    q.add(j);
-                } else {
-                    mat[i][j]=-1;
+        Queue<int[]> q = new LinkedList<>();
+        boolean[][] visited = new boolean[m][n];
+
+        for(int i = 0; i < m; i++){
+            for(int j = 0; j < n; j++){
+                if(mat[i][j] == 0){
+                    q.offer(new int[]{i, j});
+                    visited[i][j] = true;
                 }
             }
         }
-        int[] ni = {1,0,-1,0};
-        int[] nj = {0,1,0,-1};
 
-        while(!q.isEmpty()) {
-            int r = q.remove();
-            int c = q.remove();
-            for(int k=0; k<4; k++) {
-                int nrow = r+ni[k];
-                int ncol = c+nj[k];
-                if(nrow>=0 && nrow<n && ncol>=0 && ncol<m && mat[nrow][ncol]==-1) {
-                    mat[nrow][ncol]=mat[r][c]+1;
-                    q.add(nrow);
-                    q.add(ncol);
+        int[][] dir = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        while(!q.isEmpty()){
+
+            int[] cell = q.poll();
+            int r = cell[0];
+            int c = cell[1];
+
+            for(int[] d : dir){
+
+                int nr = r + d[0];
+                int nc = c + d[1];
+
+                if(nr >= 0 && nc >= 0 && nr < m && nc < n && !visited[nr][nc]){
+
+                    mat[nr][nc] = mat[r][c] + 1;
+
+                    visited[nr][nc] = true;
+                    q.offer(new int[]{nr, nc});
                 }
             }
         }
+
         return mat;
     }
 }
