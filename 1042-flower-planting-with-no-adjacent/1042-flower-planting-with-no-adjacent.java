@@ -1,45 +1,26 @@
 class Solution {
-    
-    ArrayList<ArrayList<Integer> > graph;
-    
     public int[] gardenNoAdj(int n, int[][] paths) {
-        
-         graph = new ArrayList(n);
-        
-        for(int i  = 0;i<n;i++)
-            graph.add(new ArrayList(3));
-        
-        for(int t[] : paths) {
-            graph.get(t[0]-1).add(t[1]-1);
-            graph.get(t[1]-1).add(t[0]-1);
-        }
-        
+        List<List<Integer>>adj = new ArrayList<>();
         int ans[] = new int[n];
-        
-        for(int i = 0;i<n;i++){
-            if( ans[i] == 0 )
-                assign(ans, i);
+        for(int i = 0;i < n;i++){
+            adj.add(new ArrayList<>());
         }
-        
+        for(var p:paths){
+            adj.get(p[0] - 1).add(p[1] - 1);
+            adj.get(p[1] - 1).add(p[0] - 1);
+        }
+        for(int i = 0;i < n;i++){
+            boolean color[] = new boolean[5];
+            for(var c:adj.get(i)){
+                color[ans[c]] = true;
+            }
+            for(int j = 1;j <= 4;j++){
+                if(!color[j]){
+                    ans[i] = j;
+                    break;
+                }
+            }
+        }
         return ans;
     }
-    
-    void assign(int ans[], int src) {
-        Queue<Integer> q = new LinkedList();
-        
-        q.add(src);
-        ans[src] = 1;
-        
-        while(!q.isEmpty()){
-            int u = q.poll();
-            int color = ans[u];
-            
-            for(int v : graph.get(u)){
-                if( ans[v] == 0 || ans[v] == color ) {
-                    ans[v] = color == 4 ? 1 : color +1;
-                    q.add(v);
-                }    
-            }            
-        }        
-    }   
 }
