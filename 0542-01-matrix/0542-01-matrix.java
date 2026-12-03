@@ -1,35 +1,35 @@
 class Solution {
     public int[][] updateMatrix(int[][] mat) {
-        if (mat == null || mat.length == 0 || mat[0].length == 0)
-            return new int[0][0];
+        int n = mat.length;
+        int m = mat[0].length;
+        Queue<Integer> q = new LinkedList<>();
 
-        int m = mat.length, n = mat[0].length;
-        Queue<int[]> queue = new LinkedList<>();
-        int MAX_VALUE = m * n;
-        
-        for (int i = 0; i < m; i++) {
-            for (int j = 0; j < n; j++) {
-                if (mat[i][j] == 0) {
-                    queue.offer(new int[]{i, j});
+        for(int i=0; i<n; i++) {
+            for(int j=0; j<m; j++) {
+                if(mat[i][j]==0) {
+                    q.add(i);
+                    q.add(j);
                 } else {
-                    mat[i][j] = MAX_VALUE;
+                    mat[i][j]=-1;
                 }
             }
         }
-        
-        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        
-        while (!queue.isEmpty()) {
-            int[] cell = queue.poll();
-            for (int[] dir : directions) {
-                int r = cell[0] + dir[0], c = cell[1] + dir[1];
-                if (r >= 0 && r < m && c >= 0 && c < n && mat[r][c] > mat[cell[0]][cell[1]] + 1) {
-                    queue.offer(new int[]{r, c});
-                    mat[r][c] = mat[cell[0]][cell[1]] + 1;
+        int[] ni = {1,0,-1,0};
+        int[] nj = {0,1,0,-1};
+
+        while(!q.isEmpty()) {
+            int r = q.remove();
+            int c = q.remove();
+            for(int k=0; k<4; k++) {
+                int nrow = r+ni[k];
+                int ncol = c+nj[k];
+                if(nrow>=0 && nrow<n && ncol>=0 && ncol<m && mat[nrow][ncol]==-1) {
+                    mat[nrow][ncol]=mat[r][c]+1;
+                    q.add(nrow);
+                    q.add(ncol);
                 }
             }
         }
-        
         return mat;
     }
 }
