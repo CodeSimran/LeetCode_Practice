@@ -1,94 +1,35 @@
 class Solution {
-    public int shortestBridge(int[][] grid) {
-        int n=grid.length;
-        int m=grid[0].length;
-        int c=0;
-         for(int i=0;i<n;i++){
-            for(int j=0;j<m;j++){
-                if(grid[i][j]==1){
-                    fill(i,j,grid);
-                  c=1;
-                    break;
-                }  }
-                if(c==1) break;
-           
+    int row, col;
+    public int shortestBridge(int[][] a) {
+        row = a.length;
+        col = a[0].length;
+        Queue<int[]> q = new LinkedList();
+        for (int i = 0; i < row && q.isEmpty(); i++) {
+            for (int j = 0; j < col && q.isEmpty(); j++) {
+                if (a[i][j]==1) dfs(i, j, q, a);
+            }
         }
-     int ans=0; 
-       ans=  solve(grid);
-       return ans;
+        int[][] dirs = new int[][]{{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+        while (q.isEmpty()==false) {
+            int[] cur = q.poll();
+            for (int[] dir : dirs) {
+                int i = cur[0] + dir[0], j = cur[1] + dir[1];
+                if (i < 0 || i == row || j < 0 || j == col || a[i][j]==-1) continue;
+                if (a[i][j]==1) return cur[2];
+                a[i][j] = -1;
+                q.add(new int[]{i, j, cur[2]+1});//increase distance
+            }
+        }
+        return -1;
     }
-    private void fill(int i,int j,int[][] grid){
-        int n=grid.length;
-        int m=grid[0].length;
-        if(i<0 || j<0 || i>=n || j>=m || grid[i][j]!=1) return;
-        grid[i][j]=2;
-        fill(i+1,j,grid);
-        fill(i-1,j,grid);
-        fill(i,j+1,grid);
-        fill(i,j-1,grid);
-        
+    public void dfs(int i, int j, Queue<int[]> q, int[][] a) {
+        if (i < 0 || i == row || j < 0 || j == col || a[i][j]!=1) return;
+        //a value is 1
+        a[i][j] = -1;
+        q.add(new int[]{i, j, 0});//0 distance travelled
+        dfs(i+1, j, q, a);
+        dfs(i-1, j, q, a);
+        dfs(i, j+1, q, a);
+        dfs(i, j-1, q, a);
     }
-    private int solve(int[][] grid){
-        int n=grid.length;
-        int ans=101;
-       Queue<Dup>q=new LinkedList<>();
-       boolean[][] vis=new boolean[n][n];
-        for(int i=0;i<n;i++){
-        for(int j=0;j<n;j++){
-            if(grid[i][j]==2){
-                vis[i][j]=true;
-                q.add(new Dup(i,j));
-            }
-        }
-       }
-       int c=0;
-       while(!q.isEmpty()){
-        int sz=q.size();
-        while(sz--!=0){
-        Dup k=q.remove();
-        int i=k.i;
-        int j=k.j;
-        if(i+1<n && vis[i+1][j]==false){
-        if(grid[i+1][j]==1) return c;
-        if(grid[i+1][j]==0) {   
-            q.add(new Dup(i+1,j));
-            vis[i+1][j]=true;
-         }
- }
-        if(i-1>=0 && vis[i-1][j]==false){
-        if(grid[i-1][j]==1) return c;
-          if(grid[i-1][j]==0) {   
-             q.add(new Dup(i-1,j));
-            vis[i-1][j]=true;
-            }
-        }
-        if(j+1<n && vis[i][j+1]==false){
-        if(grid[i][j+1]==1) return c;
-           if(grid[i][j+1]==0) { 
-              q.add(new Dup(i,j+1));
-            vis[i][j+1]=true;
-            }
-        }
-        if(j-1>=0 && vis[i][j-1]==false){
-        if(grid[i][j-1]==1) return c;
-          if(grid[i][j-1]==0) {
-             q.add(new Dup(i,j-1));
-            vis[i][j-1]=true;
-            }
-        }
-    
-        }
-     c++;
-        }
-    
-       return 1;
-        }
-        class Dup{
-            int i, j;
-            public Dup(int i,int j){
-                this.i=i;
-                this.j=j;
-               
-            }
-        }
 }
