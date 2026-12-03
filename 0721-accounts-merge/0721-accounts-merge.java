@@ -1,79 +1,74 @@
 class Solution {
+    public List<List<String>> accountsMerge(List<List<String>> accounts) {
+        int n = accounts.size();
+        int[] parent = new int[n]; // parent[i] = parent index for DSU
+        int[] size = new int[n];   // size[i] = size of component with root i
 
-	public List<List<String>> accountsMerge(List<List<String>> accounts) {
-		UnionFind uf = new UnionFind(accounts.size());
+        // Initialize DSU arrays
+        for (int i = 0; i < n; i++) {
+            size[i] = 1;
+            parent[i] = i;
+        }
 
+        // Map to store email -> account index
+        HashMap<String, Integer> map = new HashMap<>();
+        // For each account, map all emails to their account representative
+        for (int i = 0; i < n; i++) {
+            List<String> acc = accounts.get(i);
+            // Start from index 1 (skip name at index 0)
+            for (int j = 1; j < acc.size(); j++) {
+                String email = acc.get(j);
+                if (!map.containsKey(email)) {
+                    // First time seeing this email, map it to current account
+                    map.put(email, i);
+                } else {
+                    // Email already seen, union current account with previous one
+                    unionbysize(i, map.get(email), parent, size);
+                }
+            }
+        }
 
-		Map<String, Integer> emailToFirstAccId = new HashMap<>();
-		for (int accId = 0; accId < accounts.size(); accId++) {
+        // Group emails by their parent account/component
+        HashMap<Integer, List<String>> comp = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+            int i = entry.getValue();
+            int u = findupar(i, parent); // Find representative parent
+            String email = entry.getKey();
+            comp.computeIfAbsent(u, k -> new ArrayList<>()).add(email);
+        }
 
-			List<String> account = accounts.get(accId);
-			List<String> emails =  account.subList(1, account.size());
-			for (String email : emails) {
-				if (!emailToFirstAccId.containsKey(email)) {
-					emailToFirstAccId.put(email, accId);
-				} else {
-					int previousAccountIdWithThisEmail = emailToFirstAccId.get(email);
-					uf.union(previousAccountIdWithThisEmail, accId);
-				}
-			}
-		}
+        // Prepare the result list
+        List<List<String>> result = new ArrayList<>();
+        for (int i : comp.keySet()) {
+            List<String> emails = comp.get(i);
+            Collections.sort(emails); // Sort emails lexicographically
+            // Prepend the account name (from original accounts list)
+            emails.add(0, accounts.get(i).get(0));
+            result.add(emails);
+        }
+        return result;
+    }
 
-		Map<Integer, Account> rootAccounts = new HashMap<>();
-		for (int accId = 0; accId < accounts.size(); accId++) {
-			List<String> account = accounts.get(accId);
+    // Find with path compression
+    int findupar(int node, int[] parent) {
+        if (node == parent[node]) return node;
+        return parent[node] = findupar(parent[node], parent);
+    }
 
-			int rootAccId = uf.getAbsoluteParent(accId);
-			if (!rootAccounts.containsKey(rootAccId)) {
-				String rootAccName = accounts.get(rootAccId).get(0);
-				rootAccounts.put(rootAccId, new Account(rootAccName));
-			}
-			List<String> emails =  account.subList(1, account.size());
-			rootAccounts.get(rootAccId).emails.addAll(emails);
-		}
+    // Union by size to keep tree shallow
+    void unionbysize(int u, int v, int[] parent, int[] size) {
+        int ulp_u = findupar(u, parent); // ultimate parent of u
+        int ulp_v = findupar(v, parent); // ultimate parent of v
 
-		return rootAccounts.values().stream()
-						.map(acc -> acc.toStringList())
-						.collect(Collectors.toList());
-	}
+        if (ulp_u == ulp_v) return; // already in the same set
 
-	static class UnionFind {
-		int[] parent;
-		UnionFind(int n) {
-			parent = new int[n];
-			for (int i = 0; i < n; i++) parent[i] = i;
-		}
-
-		private void union(int x, int y) {
-			int pX = getAbsoluteParent(x);
-			int pY = getAbsoluteParent(y);
-			if(pX!=pY){
-				parent[pX] = pY;
-			}
-		}
-
-		private int getAbsoluteParent(int i){
-			if(parent[i]==i){
-				return i;
-			}
-			parent[i]=getAbsoluteParent(parent[i]);
-			return parent[i];
-		}
-	}
-
-	static class Account {
-		String name;
-		Set<String> emails = new TreeSet<>();
-
-		Account(String name) {
-			this.name = name;
-		}
-
-		List<String> toStringList() {
-			List<String> list = new ArrayList<>();
-			list.add(name);
-			list.addAll(emails);
-			return list;
-		}
-	}
+        // Attach smaller tree to the larger tree
+        if (size[ulp_u] >= size[ulp_v]) {
+            size[ulp_u] += size[ulp_v];
+            parent[ulp_v] = ulp_u;
+        } else {
+            size[ulp_v] += size[ulp_u];
+            parent[ulp_u] = ulp_v;
+        }
+    }
 }
