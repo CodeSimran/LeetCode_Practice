@@ -1,66 +1,80 @@
-// Input: n = 3, edges = [[0,1],[1,2],[0,2]], succProb = [0.5,0.5,0.2], start = 0, end = 2
-// Output: 0.25000
-// Explanation: There are two paths from start to end, one having a probability of success = 0.2 and the other has 0.5 * 0.5 = 0.25.
-
 class Solution {
-    public double maxProbability(int n, int[][] edges, double[] succProb, int start_node, int end_node) {
+
+    public double maxProbability(
+        int n,
+        int[][] edges,
+        double[] succProb,
+        int start_node,
+        int end_node
+    ) {
+
         List<List<double[]>> adj = new ArrayList<>();
 
-        for (int i = 0; i < n; i++) {
+        for(int i = 0; i < n; i++) {
             adj.add(new ArrayList<>());
         }
 
-        int index = 0;
+        for(int i = 0; i < edges.length; i++) {
+            int u = edges[i][0];
+            int v = edges[i][1];
 
-        for (int[] edge : edges) {
-            int src = edge[0];
-            int dest = edge[1];
-            double wt = succProb[index];
-            index++;
+            adj.get(u).add(new double[]{v, succProb[i]});
 
-            adj.get(src).add(new double[] { dest, wt });
-            adj.get(dest).add(new double[] { src, wt });
+            adj.get(v).add(new double[]{u, succProb[i]});
         }
+
+        PriorityQueue<double[]> pq =
+            new PriorityQueue<>(
+                (a, b) -> Double.compare(b[1], a[1])
+            );
 
         double[] prob = new double[n];
 
         prob[start_node] = 1.0;
 
-        PriorityQueue<double[]> queue = new PriorityQueue<>(
-                (a, b) -> Double.compare(b[0], a[0]));
-
-        queue.offer(new double[] { 1.0, start_node });
-
-        while (!queue.isEmpty()) {
-            double[] curr = queue.poll();
-
-            double currProb = curr[0];
-            int node = (int) curr[1];
-
-            if (currProb < prob[node]) {
-                continue;
+        pq.offer(
+            new double[]{
+                start_node,
+                1.0
             }
+        );
 
-            if (node == end_node) {
+        while(!pq.isEmpty()) {
+            double[] curr = pq.poll();
+
+            int node = (int) curr[0];
+            double currProb = curr[1];
+
+            if(node == end_node) {
+
                 return currProb;
             }
 
-            for (double[] neigh : adj.get(node)) {
-                int newNode = (int) neigh[0];
-                double wt = neigh[1];
+            if(currProb < prob[node]) {
 
-                double newWt = currProb * wt;
-
-                if (newWt > prob[newNode]) {
-                    prob[newNode] = newWt;
-                    queue.offer(new double[] { newWt, newNode });
-                }
-
+                continue;
             }
 
+            for(double[] nei : adj.get(node)) {
+                int next = (int) nei[0];
+
+                double edgeProb = nei[1];
+
+                double newProb =currProb * edgeProb;
+
+                if(newProb > prob[next]) {
+                    prob[next] = newProb;
+
+                    pq.offer(
+                        new double[]{
+                            next,
+                            newProb
+                        }
+                    );
+                }
+            }
         }
 
         return 0.0;
-
     }
 }
