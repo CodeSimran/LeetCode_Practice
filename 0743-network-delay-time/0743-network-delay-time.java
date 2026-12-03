@@ -1,67 +1,55 @@
-/*
-Step 1: Create a Map of start and end nodes with weight
-        1 -> {2,1},{3,2}
-        2 -> {4,4},{5,5}
-        3 -> {5,3}
-        4 ->
-        5 ->
-
-Step 2: create a result array where we will keep track the minimum distance to rech end of the node from start node
-
-Step 3: Create a Queue and add starting position with it's weight and add it's reachable distance with increament of own't weight plus a weight require to reach at the end node from start node.
-        We keep adding and removing pairs from queue and updating result array as well.
-
-Step 4: find the maximum value from result array:
-
-*/
-
 class Solution {
     public int networkDelayTime(int[][] times, int n, int k) {
-        
-        //Step 1
-        Map<Integer, Map<Integer, Integer>> map = new HashMap<>();
-        
-        for(int[] time : times) {
-            int start = time[0];
-            int end = time[1];
-            int weight = time[2];
-            
-            map.putIfAbsent(start, new HashMap<>());
-            map.get(start).put(end, weight);
+        List<List<int[]>> adj = new ArrayList();
+
+        for (int i = 0; i < n + 1; i++)
+            adj.add(new ArrayList<>());
+
+        for (int[] time : times) {
+            int u = time[0];
+            int v = time[1];
+            int w = time[2];
+
+            adj.get(u).add(new int[] { w, v });
         }
-        
-         // Step 2
-        int[] dis = new int[n+1];
-        Arrays.fill(dis, Integer.MAX_VALUE);
-        dis[k] = 0;
-        
-        Queue<int[]> queue = new LinkedList<>();
-        queue.add(new int[]{k,0});
-        
-        //Step 3:
-        while(!queue.isEmpty()) {
-            int[] cur = queue.poll();
-            int curNode = cur[0];
-            int curWeight = cur[1];
-            
-            for(int next : map.getOrDefault(curNode, new HashMap<>()).keySet()) {
-                int nextweight = map.get(curNode).get(next);
-                
-                if(curWeight + nextweight < dis[next]) {
-                    dis[next] = curWeight + nextweight;
-                    queue.add(new int[]{next, curWeight + nextweight});
+
+        int[] weights = new int[n + 1];
+        Arrays.fill(weights, Integer.MAX_VALUE);
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+
+        weights[k] = 0;
+        pq.offer(new int[] { 0, k });
+
+        while (!pq.isEmpty()) {
+            int[] current = pq.poll();
+
+            int weight = current[0];
+            int node = current[1];
+
+            if (weight > weights[node])
+                continue;
+
+            for (int[] neighbour : adj.get(node)) {
+                int neighbourWeight = neighbour[0];
+                int neighbourNode = neighbour[1];
+
+                if (weight + neighbourWeight < weights[neighbourNode]) {
+                    weights[neighbourNode] = weight + neighbourWeight;
+                    pq.offer(new int[] { weight + neighbourWeight, neighbourNode });
                 }
             }
         }
-        
-        //Step 4:
-        int res = 0;
-        for(int i=1; i<=n; i++) {
-            if(dis[i] > res) {
-                res = Math.max(res, dis[i]);
-            } 
+
+        int maxTime = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (weights[i] == Integer.MAX_VALUE)
+                return -1;
+
+            maxTime = Math.max(maxTime, weights[i]);
         }
-        
-        return res == Integer.MAX_VALUE ? -1 : res;
+
+        return maxTime;
     }
 }
