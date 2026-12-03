@@ -1,37 +1,55 @@
+import java.util.*;
+
 class Solution {
     public List<Integer> findMinHeightTrees(int n, int[][] edges) {
-        if (n == 1) return Collections.singletonList(0);
+        List<Integer> ans = new ArrayList<>();
         
-        int[] degree = new int[n];
-        Map<Integer, List<Integer>> adjacencyList = new HashMap<>();
-        for (int[] edge : edges) {
-            degree[edge[0]]++;
-            degree[edge[1]]++;
-            adjacencyList.computeIfAbsent(edge[0], x -> new ArrayList<>()).add(edge[1]);
-            adjacencyList.computeIfAbsent(edge[1], x -> new ArrayList<>()).add(edge[0]);
+        if (n == 1) {
+            ans.add(0);
+            return ans;
         }
 
-        Queue<Integer> leaves = new LinkedList<>();
-        for (int i = 0; i < degree.length; i++) {
-            if (degree[i] == 1) {
-                leaves.add(i);
+        // Step 1: Build adjacency list and indegree array
+        List<List<Integer>> adj = new ArrayList<>();
+        int[] indegree = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+
+        for (int[] edge : edges) {
+            int u = edge[0], v = edge[1];
+            adj.get(u).add(v);
+            adj.get(v).add(u);
+            indegree[u]++;
+            indegree[v]++;
+        }
+
+        // Step 2: Add all leaf nodes to queue
+        Queue<Integer> q = new LinkedList<>();
+        for (int i = 0; i < n; i++) {
+            if (indegree[i] == 1) {
+                q.offer(i);
             }
         }
 
-        int remainingNodes = n;
-        while (remainingNodes > 2) {
-            int size = leaves.size();
-            remainingNodes -= size;
+        // Step 3: Remove leaves level by level
+        while (n > 2) {
+            int size = q.size();
+            n -= size;  // Reduce count of nodes left in the graph
+            
             for (int i = 0; i < size; i++) {
-                int leaf = leaves.poll();
-                for (int neighbor : adjacencyList.get(leaf)) {
-                    if (--degree[neighbor] == 1) {
-                        leaves.add(neighbor);
+                int leaf = q.poll();
+                for (int neighbor : adj.get(leaf)) {
+                    indegree[neighbor]--;  // Reduce indegree
+                    if (indegree[neighbor] == 1) {
+                        q.offer(neighbor);  // Add new leaves
                     }
                 }
             }
         }
-
-        return new ArrayList<>(leaves);
+        // Remaining nodes are the roots of MHT
+        ans.addAll(q);
+        return ans;
     }
 }
