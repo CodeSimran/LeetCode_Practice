@@ -1,48 +1,79 @@
 class Solution {
-    public int countPaths(int n, int[][] roads) {
-        List<List<int[]>> graph = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            graph.add(new ArrayList<>());
+    static class Pair {
+        int node;
+        long distance;
+
+        Pair(int node, long distance) {
+            this.node = node;
+            this.distance = distance;
         }
-        
+    }
+
+    public int countPaths(int n, int[][] roads) {
+
+        long MOD = 1000000007;
+
+        ArrayList<ArrayList<Pair>> adj = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+
         for (int[] road : roads) {
-            int u = road[0], v = road[1], time = road[2];
-            graph.get(u).add(new int[]{v, time});
-            graph.get(v).add(new int[]{u, time});
+            int u = road[0];
+            int v = road[1];
+            int wt = road[2];
+
+            adj.get(u).add(new Pair(v, wt));
+            adj.get(v).add(new Pair(u, wt));
         }
 
         long[] dist = new long[n];
-        int[] ways = new int[n];
         Arrays.fill(dist, Long.MAX_VALUE);
+
+        long[] ways = new long[n];
+
+        PriorityQueue<Pair> pq =
+            new PriorityQueue<>((a, b) ->
+                Long.compare(a.distance, b.distance));
+
         dist[0] = 0;
         ways[0] = 1;
 
-        PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
-        pq.offer(new long[]{0, 0});
-
-        int MOD = 1_000_000_007;
+        pq.offer(new Pair(0, 0));
 
         while (!pq.isEmpty()) {
-            long[] curr = pq.poll();
-            long d = curr[0];
-            int node = (int) curr[1];
 
-            if (d > dist[node]) continue;
+            Pair current = pq.poll();
 
-            for (int[] neighbor : graph.get(node)) {
-                int nextNode = neighbor[0];
-                int time = neighbor[1];
+            int node = current.node;
+            long distance = current.distance;
 
-                if (dist[node] + time < dist[nextNode]) {
-                    dist[nextNode] = dist[node] + time;
+            if (distance > dist[node]) {
+                continue;
+            }
+
+            for (Pair next : adj.get(node)) {
+
+                int nextNode = next.node;
+                long newDistance = distance + next.distance;
+
+                if (newDistance < dist[nextNode]) {
+
+                    dist[nextNode] = newDistance;
                     ways[nextNode] = ways[node];
-                    pq.offer(new long[]{dist[nextNode], nextNode});
-                } else if (dist[node] + time == dist[nextNode]) {
-                    ways[nextNode] = (ways[nextNode] + ways[node]) % MOD;
+
+                    pq.offer(new Pair(nextNode, newDistance));
+                }
+
+                else if (newDistance == dist[nextNode]) {
+
+                    ways[nextNode] =
+                        (ways[nextNode] + ways[node]) % MOD;
                 }
             }
         }
 
-        return ways[n - 1];
+        return (int) ways[n - 1];
     }
 }
