@@ -1,19 +1,20 @@
 class Solution {
-    public int tribonacci(int n) {
-        if(n == 0){
-            return 0;
-        }
-        else if(n == 1 || n == 2){
-            return 1;
-        }
-        
-        int[] res = new int[n+1];
-        res[1] = 1;
-        res[2] = 1;
+  // T0..T37, so the array needs 38 entries
+  private static final int[] dp = new int[38];
 
-        for(int i=3; i<=n; i++){
-            res[i] = res[i-1] + res[i-2] + res[i-3];
-        }
-        return res[n];
+  // Runs once when the class is loaded
+  static {
+    // Base cases
+    dp[0] = 0;
+    dp[1] = dp[2] = 1;
+
+    // Fill the remaining entries from the recurrence
+    for (int i = 3; i < 38; i++) {
+      dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3];
     }
+  }
+
+  public int tribonacci(int n) {
+    return dp[n];
+  }
 }
