@@ -1,44 +1,45 @@
-// TC: O(N^3)
-// Sc: O(N^2)
 class Solution {
-
     public int findTheCity(int n, int[][] edges, int distanceThreshold) {
-        int[][] dis = new int[n][n];
-        for (int[] row : dis) {
-            Arrays.fill(row, 10001);
-        }
-        for (int[] edge : edges) {
-            dis[edge[0]][edge[1]] = dis[edge[1]][edge[0]] = edge[2];
-        }
-
-        // diagonal as zero
+        List<List<int[]>> graph = new ArrayList<>();
         for (int i = 0; i < n; i++) {
-            dis[i][i] = 0;
+            graph.add(new ArrayList<>());
         }
-
-        // FLOYYD ALGO
+        int[][] dist = new int[n][n];
+        for (int i = 0; i < n; i++) {
+            Arrays.fill(dist[i], 10001);
+        }
+        for (int i = 0; i < n; i++) {
+            dist[i][i] = 0; 
+        }
+        for (int[] edge: edges) {
+            graph.get(edge[0]).add(new int[]{edge[1], edge[2]});
+            graph.get(edge[1]).add(new int[]{edge[0], edge[2]});
+            dist[edge[0]][edge[1]] = edge[2];
+            dist[edge[1]][edge[0]] = edge[2];
+        }
         for (int k = 0; k < n; k++) {
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
-                    dis[i][j] = Math.min(dis[i][j], dis[i][k] + dis[k][j]);
+                    if (dist[i][j] > dist[i][k] + dist[k][j]) {
+                        dist[i][j] = dist[i][k] + dist[k][j];
+                    }
                 }
             }
         }
-
-        int res = 0, smallest = n;
+        int result = -5;
+        int maxCount = Integer.MAX_VALUE;
         for (int i = 0; i < n; i++) {
-            int cnt = 0;
+            int count = 0;
             for (int j = 0; j < n; j++) {
-                if (dis[i][j] <= distanceThreshold) {
-                    cnt++;
+                if (i != j && distanceThreshold >= dist[i][j]) {
+                    count++;
                 }
             }
-
-            if (cnt <= smallest) {
-                res = i;
-                smallest = cnt;
+            if (count <= maxCount) {
+                result = i;
+                maxCount = count;
             }
         }
-        return res;
+        return result;
     }
 }
