@@ -1,20 +1,16 @@
-
 class Solution {
     public List<Integer> findSmallestSetOfVertices(int n, List<List<Integer>> edges) {
-        Set<Integer> destinations = new HashSet<>();
-        
+        int[] indegree = new int[n];
         for (List<Integer> edge : edges) {
-            destinations.add(edge.get(1));
+            int v = edge.get(1);
+            indegree[v]++;
         }
-        
         List<Integer> result = new ArrayList<>();
-        
         for (int i = 0; i < n; i++) {
-            if (!destinations.contains(i)) {
+            if (indegree[i] == 0) {
                 result.add(i);
             }
         }
-        
         return result;
     }
 }
