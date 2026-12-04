@@ -1,52 +1,61 @@
 class Solution {
-    List<List<Integer>> res;
-    int[] disc;
-    int[] low;
-    boolean[] vis;
-    int timer;
-
     public List<List<Integer>> criticalConnections(int n, List<List<Integer>> connections) {
-        res = new ArrayList<>();
-        disc = new int[n];
-        low = new int[n];
-        vis = new boolean[n];
-        timer = 0;
-        
-        List<Integer>[] graph = new ArrayList[n];
+        int tin[]=new int[n];
+        int low[]=new int[n];
+        boolean visited[]=new boolean[n];
+        List<List<Integer>> graph=new ArrayList<>();
         for(int i=0;i<n;i++)
-            graph[i] = new ArrayList<>();
-        
-        for(List<Integer> conn : connections) {
-            int u = conn.get(0) , v = conn.get(1);
-            graph[u].add(v);
-            graph[v].add(u);
+        {
+           graph.add(new ArrayList<>()); 
         }
+        for(int i=0;i<connections.size();i++)
+        {
+            graph.get(connections.get(i).get(0)).add(connections.get(i).get(1));
+             graph.get(connections.get(i).get(1)).add(connections.get(i).get(0));
+        }
+        List<List<Integer>> ans=new ArrayList<>();
+        tin[0]=0;
+        low[0]=0;
+        dfs(ans,graph,visited,0,1,tin,low);
+        return ans;
 
-        dfs(graph,0,-1);
-        return res;
     }
+    public void dfs(List<List<Integer>> ans,List<List<Integer>> graph,boolean visited[],int node,int timer,int tin[],int low[])
+    {
+        visited[node]=true;
+       
+        for(int x:graph.get(node))
+        {
+            if(!visited[x])
+            {
+                tin[x]=timer;
+                low[x]=timer;
+                dfs(ans,graph,visited,x,timer+1,tin,low);
+                 for(int y:graph.get(x))
+                {
+                    if(low[x]>low[y] && y!=node)
+                    {
+                        low[x]=low[y];
+                    }
+                    
+                }
+                if(tin[node]<low[x])
+                {
+                    List<Integer> w=new ArrayList<>();
+                    w.add(node);
+                    w.add(x);
+                    ans.add(w);
+                }
+                
 
-    private void dfs(List<Integer>[] graph,int u,int p) {
-        vis[u] = true;
-
-        disc[u] = low[u] = timer++;
-
-        for(int v : graph[u]) {
-            if(v == p)
-                continue;
-            
-            if(vis[v]) {
-                low[u] = Math.min(low[u],disc[v]);
-                continue;
             }
-
-            dfs(graph,v,u);
-            low[u] = Math.min(low[u],low[v]);
-
-            if(low[v] > disc[u]) {
-                res.add(Arrays.asList(u,v));
+            else
+            {
+                if(low[x]>low[node])
+                {
+                   low[x]=low[node];
+                }
             }
-
         }
     }
 }
