@@ -1,21 +1,24 @@
 class Solution {
+    
+    int solve(int arr[], int i, Map<Integer,Integer> dp){
+        if(i>=arr.length) return 0;
+        if(dp.containsKey(i)) return dp.get(i);
+        if(arr[i]==0){
+            int ans = solve(arr,i+1,dp);
+            dp.put(i,ans);
+            return ans;
+        }
+        int ans = Math.max(arr[i]*i+solve(arr,i+2,dp),solve(arr,i+1,dp));
+        dp.put(i,ans);
+        return ans;
+    }
+    
     public int deleteAndEarn(int[] nums) {
-        // find max number
-        int maxNum = 0;
-        for(int n: nums) {
-            maxNum = Math.max(n, maxNum);
-        }
-
-        // initialize 1-d memorization array
-        int[] A = new int[maxNum+1];
-
-        for(int n: nums) {
-            A[n] += n;
-        }
-        // update dp array
-        for(int i=2; i<A.length; i++) {
-            A[i] = Math.max(A[i-2] + A[i], A[i-1]);
-        }
-        return A[A.length-1];
+        int max = 0;
+        for(int i: nums) max = Math.max(max,i);
+        int arr[] = new int[max+1];
+        for(int i: nums) arr[i]++;
+        Map<Integer,Integer> dp = new HashMap<>();
+        return solve(arr,0,dp);
     }
 }
