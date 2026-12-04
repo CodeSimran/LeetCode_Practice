@@ -1,32 +1,49 @@
 class Solution {
-    public List<Boolean> checkIfPrerequisite(int n, int[][] prerequisites, int[][] queries) {
-        Map<Integer, List<Integer>> map = new HashMap<>();
-        for(int[] i: prerequisites){
-            if(!map.containsKey(i[0])){
-                map.put(i[0], new ArrayList<>());
-            }
-            map.get(i[0]).add(i[1]);
+    public List<Boolean> checkIfPrerequisite(int numCourses, int[][] prerequisites, int[][] queries) {
+       
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+        for(int i = 0; i<numCourses; i++){
+            adj.add(new ArrayList<>());
         }
-        List<Boolean> ans= new ArrayList<>();
-        for(int[] i: queries){
-            ans.add(check(i[0], i[1], n, map));
+        int[] inDeg = new int[numCourses];
+
+        for(int[] edge : prerequisites){
+            int u = edge[0];
+            int v = edge[1];
+
+            adj.get(u).add(v);
+            inDeg[v]++;
         }
-        return ans;
-    }
-    public boolean check(int i, int j, int n, Map<Integer, List<Integer>> map){
-        Queue<Integer> q= new LinkedList<>();
-        q.add(i);
-        boolean[] visited= new boolean[n];
-        visited[i]= true;
-        while(!q.isEmpty()){
-            int u= q.poll();
-            if(u==j) return true;
-            if(!map.containsKey(u)) continue;
-            for(int k: map.get(u)){
-                if(!visited[k]) q.add(k);
-                visited[k]=true;
+
+        Queue<Integer> queue = new LinkedList<>();
+
+        for(int i = 0; i<numCourses; i++){
+            if(inDeg[i] == 0){
+                queue.offer(i);
             }
         }
-        return false;
+        
+        List<Set<Integer>> preSet = new ArrayList<>();
+        for(int i = 0; i<numCourses; i++){
+            preSet.add(new HashSet<>());
+        }
+        List<Boolean> res = new ArrayList<>();
+
+        while(!queue.isEmpty()){
+            int curr = queue.poll();
+            for(int neigh : adj.get(curr)){
+                preSet.get(neigh).add(curr);
+                preSet.get(neigh).addAll(preSet.get(curr));
+                inDeg[neigh]--;
+                if(inDeg[neigh] == 0){
+                    queue.offer(neigh);
+                }
+            }
+        }
+       for(int[] query : queries){
+        res.add(preSet.get(query[1]).contains(query[0]));
+       }
+
+        return res;
     }
 }
