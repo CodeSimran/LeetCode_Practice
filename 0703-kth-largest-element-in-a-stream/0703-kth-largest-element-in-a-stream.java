@@ -1,19 +1,29 @@
 class KthLargest {
-    private int k;
-    private PriorityQueue<Integer> pq;
+    int k, size;
+    PriorityQueue<Integer> minHeap;
+
+
     public KthLargest(int k, int[] nums) {
         this.k = k;
-        pq = new PriorityQueue<>(k);
-        for (int num : nums) {
-            pq.offer(num);
-            if (pq.size() > k) pq.poll(); 
-        }
+        this.size = 0;
+        this.minHeap = new PriorityQueue<>(k);
+
+
+        for (int num : nums)
+            add(num);
     }
-    
+
+
     public int add(int val) {
-        pq.offer(val); 
-        if (pq.size() > k) pq.poll();
-        return pq.peek();
+        this.minHeap.add(val);
+        this.size++;
+
+
+        if (this.size > this.k)
+            this.minHeap.poll();
+
+
+        return this.minHeap.peek();
     }
 }
 
