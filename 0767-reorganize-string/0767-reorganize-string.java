@@ -1,29 +1,30 @@
 class Solution {
     public String reorganizeString(String s) {
-        PriorityQueue<int[]> pq= new PriorityQueue<>((a,b)-> Integer.compare(b[1],a[1]));
-        int[] freq= new int[26];
-        for(char c: s.toCharArray()){
-            freq[c-'a']++;
+        if (s == null) return "";
+
+        int[] stringFreq = new int[26];
+        for (int i = 0; i < s.length(); i++)
+            stringFreq[s.charAt(i) - 'a'] += 1;
+
+        int lastChar = -1;
+        int charToBePlaced = s.length();
+        StringBuilder res = new StringBuilder();
+
+        while (charToBePlaced > 0) {
+            int best = -1;
+            for (int i = 0; i < 26; i++) {
+                if (i == lastChar || stringFreq[i] == 0) continue;
+                if (best == -1 || stringFreq[i] > stringFreq[best]) best = i;
+            }
+
+            if (best == -1) return "";
+
+            res.append((char) ('a' + best));
+            stringFreq[best]--;
+            lastChar = best;
+            charToBePlaced--;
         }
-        for(int i=0; i<26; i++){
-            if(freq[i]!=0) pq.add(new int[]{i, freq[i]});
-        }
-        StringBuilder sb= new StringBuilder();
-        while(pq.size()>1){
-            int[] a= pq.poll();
-            int[] b= pq.poll();
-            sb.append((char)(a[0]+'a'));
-            sb.append((char)(b[0]+'a'));
-            a[1]--;
-            b[1]--;
-            if(a[1]!=0) pq.add(new int[]{a[0], a[1]});
-            if(b[1]!=0) pq.add(new int[]{b[0], b[1]});
-        }
-        if(!pq.isEmpty()){
-            int[] a= pq.poll();
-            if(a[1]>1) return "";
-            sb.append((char)(a[0]+'a'));
-        }
-        return sb.toString();
+
+        return res.toString();
     }
 }
