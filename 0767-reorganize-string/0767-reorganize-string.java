@@ -1,0 +1,29 @@
+class Solution {
+    public String reorganizeString(String s) {
+        PriorityQueue<int[]> pq= new PriorityQueue<>((a,b)-> Integer.compare(b[1],a[1]));
+        int[] freq= new int[26];
+        for(char c: s.toCharArray()){
+            freq[c-'a']++;
+        }
+        for(int i=0; i<26; i++){
+            if(freq[i]!=0) pq.add(new int[]{i, freq[i]});
+        }
+        StringBuilder sb= new StringBuilder();
+        while(pq.size()>1){
+            int[] a= pq.poll();
+            int[] b= pq.poll();
+            sb.append((char)(a[0]+'a'));
+            sb.append((char)(b[0]+'a'));
+            a[1]--;
+            b[1]--;
+            if(a[1]!=0) pq.add(new int[]{a[0], a[1]});
+            if(b[1]!=0) pq.add(new int[]{b[0], b[1]});
+        }
+        if(!pq.isEmpty()){
+            int[] a= pq.poll();
+            if(a[1]>1) return "";
+            sb.append((char)(a[0]+'a'));
+        }
+        return sb.toString();
+    }
+}
