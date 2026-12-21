@@ -1,21 +1,45 @@
+class TrieNode{
+    TrieNode[] children;
+    int val;
+    public TrieNode(){
+        children = new TrieNode[26];
+        val=0;
+    }
+}
 class MapSum {
-    HashMap<String,Integer> hm;
+    TrieNode root;
+    HashMap<String,Integer> words;
     public MapSum() {
-        hm=new HashMap<>();
+        root = new TrieNode();
+        words = new HashMap<>();
     }
     
     public void insert(String key, int val) {
-        hm.put(key,val);
+        TrieNode node = root;
+        int add = 0;
+        if(words.containsKey(key)){
+            add = val-words.get(key);
+        }
+        else{
+            add = val;
+        }
+        words.put(key,val);
+        for(char c : key.toCharArray()){
+            if(node.children[c-'a'] == null){
+                node.children[c-'a'] = new TrieNode();
+            }
+            node = node.children[c-'a'];
+            node.val+=add;
+        }
     }
     
     public int sum(String prefix) {
-        int ans=0;
-        for(String val:hm.keySet()){
-            if(val.startsWith(prefix)){
-                ans+=hm.get(val);
-            }
+        TrieNode node = root;
+        for(char c : prefix.toCharArray()){
+            if(node.children[c-'a'] == null) return 0;
+            node = node.children[c-'a'];
         }
-        return ans;
+        return node.val;
     }
 }
 
