@@ -1,8 +1,11 @@
 class Solution {
     public boolean repeatedSubstringPattern(String s) {
-        StringBuilder sb = new StringBuilder();
-
-        if(sb.append(s).append(s).deleteCharAt(0).deleteCharAt(sb.length()-1).toString().contains(s)) return true;
+        int n = s.length();
+        for (int i = 1; i <= n / 2; i++) {
+            if (n % i == 0 && s.substring(0, i).repeat(n / i).equals(s)) {
+                return true;
+            }
+        }
         return false;
     }
 }
