@@ -1,25 +1,35 @@
 class Solution {
     public String longestPrefix(String s) {
-        int n = s.length();
-        int[] lps = new int[n];
-        int len = 0;
-        int i = 1;
-
-        while (i < n) {
-            if (s.charAt(i) == s.charAt(len)) {
-                len++;
-                lps[i] = len;
-                i++;
+        char[] arr = s.toCharArray();
+        int[] lps = new int[s.length()];  // LPS (Longest Prefix Suffix) array
+        
+        int i = 0;  // Length of previous longest prefix suffix
+        int j = 1;  // Current position in string
+        
+        // Build LPS array using KMP algorithm
+        while (j < arr.length) {
+            if (arr[i] == arr[j]) {
+                // Characters match: extend current prefix-suffix
+                lps[j] = ++i;
+                j++;
             } else {
-                if (len != 0) {
-                    len = lps[len - 1];
+                // Characters don't match
+                if (i == 0) {
+                    // No prefix to fall back to
+                    lps[j++] = 0;
                 } else {
-                    lps[i] = 0;
-                    i++;
+                    // Fall back to previous LPS value
+                    i = lps[i - 1];
                 }
             }
         }
-
-        return s.substring(0, lps[n - 1]);
+        
+        // If no prefix-suffix match, return empty string
+        if (lps[arr.length - 1] == 0)
+            return "";
+        
+        // Extract the prefix-suffix from the end
+        int start = arr.length - lps[arr.length - 1];
+        return s.substring(start, arr.length);
     }
 }
