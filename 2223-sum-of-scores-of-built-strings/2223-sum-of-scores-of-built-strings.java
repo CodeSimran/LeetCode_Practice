@@ -1,40 +1,40 @@
 class Solution {
+    public static long sumScores(String s) {
+		int[] ans = patternMatching(s.toCharArray());
+		long sum = s.length();
+		for (int i : ans) {
+			sum += i;
+		}
+		return sum;
+	}
 
-    public long sumScores(String s) {
-        int n = s.length();
-        long res = n;
-        int[] lps = computeLPSArray(s);
-        //System.out.println(Arrays.toString(lps));
-        int[] dp = new int[n];
-        for (int i = 1; i < n; i++) {
-            dp[i] = lps[i] == 0 ? 0: dp[lps[i] - 1] + 1;
-            res += dp[i];
-        }
-        //System.out.println(Arrays.toString(dp));
-        return res;
-    }
-
-    // look KMP algorithm for text searching
-    private int[] computeLPSArray(String pattern) {
-        int m = pattern.length();
-        int[] lps = new int[m];
-        int len = 0;
-        int i = 1;
-
-        while (i < m) {
-            if (pattern.charAt(i) == pattern.charAt(len)) {
-                len++;
-                lps[i] = len;
-                i++;
-            } else {
-                if (len != 0)
-                    len = lps[len - 1];
-                else {
-                    lps[i] = 0;
-                    i++;
-                }
-            }
-        }
-        return lps;
-    }
+	public static int[] patternMatching(char[] ch) {
+		int[] arr = new int[ch.length];
+		int low = 0;
+		int high = 0;
+		for (int i = 1; i < ch.length; i++) {
+			if (i > high) {
+				low = i;
+				high = i;
+				while (high < ch.length && ch[high] == ch[high - low]) {
+					high++;
+				}
+				arr[i] = high - low;
+				high--;
+			} else {
+				int k = i - low;
+				if (arr[k] < high - i + 1) {
+					arr[i] = arr[k];
+				} else {
+					low = i;
+					while (high < ch.length && ch[high] == ch[high - low]) {
+						high++;
+					}
+					arr[i] = high - low;
+					high--;
+				}
+			}
+		}
+		return arr;
+	}
 }
